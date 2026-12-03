@@ -18,12 +18,12 @@ O middleware atualiza tokens expirados. A página privada valida a identidade no
 
 1. Criar um projeto Supabase de desenvolvimento.
 2. Copiar a Project URL e a Publishable key para o ambiente da aplicação.
-3. Definir `NEXT_PUBLIC_SITE_URL` para a origem exata da aplicação.
+3. Definir `SITE_URL` para a origem exata da aplicação.
 4. Em Authentication → URL Configuration, configurar o Site URL e adicionar:
    - `http://localhost:3000/auth/callback`
    - o URL de produção seguido de `/auth/callback`.
 5. Confirmar que a confirmação de e-mail está ativada e rever os modelos de confirmação e recuperação.
-6. Usar o mesmo domínio e protocolo em `NEXT_PUBLIC_SITE_URL` e nos URLs autorizados.
+6. Usar o mesmo domínio e protocolo em `SITE_URL` e nos URLs autorizados.
 
 Para recuperação, o callback troca o código PKCE e encaminha para `/auth/update-password`. Não desativar a validação de e-mail em produção apenas para facilitar testes.
 
