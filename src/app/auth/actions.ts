@@ -13,7 +13,7 @@ function getOrigin() {
   if (!url) {
     throw new Error("SITE_URL_NOT_CONFIGURED");
   }
-  return url.replace(/\\/$/, "");
+  return new URL(url).origin;
 }
 
 export async function signInAction(formData: FormData) {
