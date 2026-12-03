@@ -1,31 +1,46 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { generateConsensus } from "@/lib/ai-orchestrator";
+import { readJsonBody } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 
+const MAX_BODY_BYTES = 16 * 1024;
 const requestSchema = z.object({
   prompt: z.string().trim().min(1).max(8000),
 });
 
-export async function POST(request: Request) {
-  let payload: unknown;
+function apiError(code: string, message: string, status: number) {
+  return NextResponse.json(
+    { error: { code, message } },
+    { status, headers: { "Cache-Control": "no-store" } },
+  );
+}
 
-  try {
-    payload = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: { code: "INVALID_JSON", message: "O corpo deve ser JSON válido." } },
-      { status: 400 },
-    );
+export async function POST(request: Request) {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+
+  if (contentType !== "application/json") {
+    return apiError("UNSUPPORTED_MEDIA_TYPE", "O pedido deve utilizar application/json.", 415);
   }
 
-  const parsed = requestSchema.safeParse(payload);
+  const body = await readJsonBody(request, MAX_BODY_BYTES);
+
+  if (!body.ok && body.reason === "TOO_LARGE") {
+    return apiError("PAYLOAD_TOO_LARGE", "O corpo do pedido excede o limite permitido.", 413);
+  }
+
+  if (!body.ok) {
+    return apiError("INVALID_JSON", "O corpo deve ser JSON válido em UTF-8.", 400);
+  }
+
+  const parsed = requestSchema.safeParse(body.value);
 
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: { code: "INVALID_INPUT", message: "O campo prompt é obrigatório e deve ter até 8000 caracteres." } },
-      { status: 400 },
+    return apiError(
+      "INVALID_INPUT",
+      "O campo prompt é obrigatório e deve ter até 8000 caracteres.",
+      400,
     );
   }
 
@@ -39,16 +54,14 @@ export async function POST(request: Request) {
     const code = error instanceof Error ? error.message : "AI_REQUEST_FAILED";
 
     if (code === "AI_PROVIDER_NOT_CONFIGURED") {
-      return NextResponse.json(
-        { error: { code, message: "O fornecedor de IA ainda não está configurado." } },
-        { status: 503 },
-      );
+      return apiError("AI_PROVIDER_NOT_CONFIGURED", "O fornecedor de IA ainda não está configurado.", 503);
+    }
+
+    if (code === "AI_REQUEST_TIMEOUT") {
+      return apiError("AI_REQUEST_TIMEOUT", "O fornecedor de IA demorou demasiado tempo a responder.", 504);
     }
 
     // Não devolver mensagens internas, prompts, stack traces ou segredos ao cliente.
-    return NextResponse.json(
-      { error: { code: "AI_REQUEST_FAILED", message: "Não foi possível processar o pedido." } },
-      { status: 502 },
-    );
+    return apiError("AI_REQUEST_FAILED", "Não foi possível processar o pedido.", 502);
   }
 }
