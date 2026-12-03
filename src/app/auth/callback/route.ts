@@ -2,10 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 function safeNextPath(value: string | null) {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) {
-    return "/dashboard";
-  }
-  return value;
+  if (value === "/auth/update-password") return value;
+  return "/dashboard";
 }
 
 export async function GET(request: NextRequest) {
