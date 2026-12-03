@@ -37,7 +37,7 @@ Preencha `.env.local` apenas na sua máquina ou no gestor de segredos do ambient
 - `GOOGLE_GENERATIVE_AI_API_KEY`: chave do provedor Google AI.
 - `NEXT_PUBLIC_SUPABASE_URL`: URL do projeto Supabase.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: chave publicável atual do Supabase. Em projetos antigos, pode usar `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-- `NEXT_PUBLIC_SITE_URL`: URL pública da aplicação, usada nos links de confirmação e recuperação de palavra-passe.
+- `SITE_URL`: URL pública da aplicação, usada nos links de confirmação e recuperação de palavra-passe.
 - `SUPABASE_SERVICE_ROLE_KEY`: chave privilegiada, apenas para operações estritamente server-side. Nunca usar em componentes/client-side.
 
 O projeto inicia sem Supabase configurado. O endpoint de consenso exige a chave Google AI.
