@@ -11,6 +11,8 @@ export interface ConsensusOutput {
   model: string;
 }
 
+const PROVIDER_TIMEOUT_MS = 30_000;
+
 /**
  * Orquestrador inicial: usa Google Gemini no servidor.
  * Não regista prompts nem chaves. Acrescentar outros fornecedores apenas
@@ -25,12 +27,22 @@ export async function generateConsensus(
     throw new Error("AI_PROVIDER_NOT_CONFIGURED");
   }
 
-  const result = await generateText({
-    model: google("gemini-2.0-flash"),
-    prompt: input.prompt,
-    maxOutputTokens: 1200,
-    temperature: 0.2,
-  });
+  let result;
+
+  try {
+    result = await generateText({
+      model: google("gemini-2.0-flash"),
+      prompt: input.prompt,
+      maxOutputTokens: 1200,
+      temperature: 0.2,
+      abortSignal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") {
+      throw new Error("AI_REQUEST_TIMEOUT");
+    }
+    throw error;
+  }
 
   return {
     text: result.text,
