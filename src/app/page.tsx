@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 
 export default function HomePage() {
@@ -12,10 +13,14 @@ export default function HomePage() {
           Vista Livre
         </h1>
         <p className="max-w-2xl text-lg leading-8 text-slate-600">
-          Fundação técnica da plataforma. Os módulos funcionais serão
-          implementados por etapas, com validação, segurança e controlo de versões.
+          Plataforma em desenvolvimento. A autenticação inicial permite criar uma conta,
+          confirmar o e-mail e aceder a uma área privada de demonstração.
         </p>
-        <p className="text-sm text-slate-500">
+        <div className="flex flex-wrap gap-3 pt-3">
+          <Link href="/register" className="rounded-lg bg-slate-900 px-5 py-3 font-semibold text-white hover:bg-slate-700">Criar conta</Link>
+          <Link href="/login" className="rounded-lg border border-slate-300 px-5 py-3 font-semibold text-slate-800 hover:bg-slate-100">Iniciar sessão</Link>
+        </div>
+        <p className="pt-4 text-sm text-slate-500">
           Versão inicial de desenvolvimento · 0.1.0
         </p>
       </section>
