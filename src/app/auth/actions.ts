@@ -9,7 +9,7 @@ function getText(formData: FormData, key: string) {
 }
 
 function getOrigin() {
-  const url = process.env.NEXT_PUBLIC_SITE_URL;
+  const url = process.env.SITE_URL;
   if (!url) {
     throw new Error("SITE_URL_NOT_CONFIGURED");
   }
