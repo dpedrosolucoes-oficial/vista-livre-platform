@@ -9,7 +9,7 @@ Plataforma em desenvolvimento da **D.Pedro Soluções Lda**.
 - TypeScript em modo estrito
 - Tailwind CSS
 - Vercel AI SDK com Google Gemini (conector inicial)
-- Supabase JavaScript Client
+- Supabase JavaScript Client e `@supabase/ssr` para sessões seguras por cookies
 - Zod para validação de entradas
 - GitHub Actions para lint e build
 
@@ -36,7 +36,8 @@ Preencha `.env.local` apenas na sua máquina ou no gestor de segredos do ambient
 
 - `GOOGLE_GENERATIVE_AI_API_KEY`: chave do provedor Google AI.
 - `NEXT_PUBLIC_SUPABASE_URL`: URL do projeto Supabase.
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: chave pública/anon do Supabase. Proteja os dados com Row Level Security (RLS).
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: chave publicável atual do Supabase. Em projetos antigos, pode usar `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+- `NEXT_PUBLIC_SITE_URL`: URL pública da aplicação, usada nos links de confirmação e recuperação de palavra-passe.
 - `SUPABASE_SERVICE_ROLE_KEY`: chave privilegiada, apenas para operações estritamente server-side. Nunca usar em componentes/client-side.
 
 O projeto inicia sem Supabase configurado. O endpoint de consenso exige a chave Google AI.
@@ -92,4 +93,4 @@ npm run build
 ```
 
 ## Estado do projeto
-Este pacote constitui apenas a fundação técnica. Não representa funcionalidades de negócio concluídas, autenticação implementada, políticas legais registadas, nem integração Supabase operacional. Esses módulos devem ser especificados, implementados e revistos antes de produção.
+Este pacote constitui apenas a fundação técnica. Não representa funcionalidades de negócio concluídas nem integração Supabase operacional. A autenticação por e-mail e palavra-passe está implementada no código, mas depende de configurar as variáveis, os URLs de redirecionamento e os modelos de e-mail no projeto Supabase. A migração de perfis continua sujeita a revisão e aplicação em ambiente de desenvolvimento.
