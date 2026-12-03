@@ -27,25 +27,25 @@ export async function generateConsensus(
     throw new Error("AI_PROVIDER_NOT_CONFIGURED");
   }
 
-  let result;
+  const timeoutSignal = AbortSignal.timeout(PROVIDER_TIMEOUT_MS);
 
   try {
-    result = await generateText({
+    const result = await generateText({
       model: google("gemini-2.0-flash"),
       prompt: input.prompt,
       maxOutputTokens: 1200,
       temperature: 0.2,
-      abortSignal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+      abortSignal: timeoutSignal,
     });
+
+    return {
+      text: result.text,
+      model: "google/gemini-2.0-flash",
+    };
   } catch (error) {
-    if (error instanceof Error && error.name === "TimeoutError") {
+    if (timeoutSignal.aborted) {
       throw new Error("AI_REQUEST_TIMEOUT");
     }
     throw error;
   }
-
-  return {
-    text: result.text,
-    model: "google/gemini-2.0-flash",
-  };
 }
